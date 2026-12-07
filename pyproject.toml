@@ -1,0 +1,13 @@
+[project]
+name = "skill-budget"
+version = "0.2.0"
+description = "Measure how much of Claude Code's skill listing your SKILL.md descriptions use"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[project.scripts]
+skill-budget = "skill_budget:main"
+
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+py-modules = ["skill_budget"]
