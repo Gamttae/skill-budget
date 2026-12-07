@@ -48,6 +48,25 @@ class T(unittest.TestCase):
             self.assertTrue(r["over_budget"])
             self.assertEqual(r["heaviest"][0][0], "s2")
 
+    def test_plugin_skills_counted_not_ranked(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as q:
+            mine = [sb.measure(write(d, "mine", "x" * 100))]
+            plug = [sb.measure(write(q, "plug", "y" * 900))]
+            r = sb.analyze(mine, 10**6, plug)
+            self.assertEqual(r["plugin_skills"], 1)
+            self.assertEqual([n for n, _ in r["heaviest"]], ["mine"])
+            self.assertEqual(r["total_chars"], mine[0]["listed_chars"] + plug[0]["listed_chars"])
+
+    def test_token_estimate(self):
+        self.assertEqual(sb.tokens(400), 100)
+        self.assertEqual(sb.tokens(401), 101)
+
+    def test_budget_chars_option(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, "ok", "Use when testing budget things.")
+            self.assertEqual(sb.main([d, "--budget-chars", "10"]), 1)
+            self.assertEqual(sb.main([d, "--budget-chars", "100000"]), 0)
+
     def test_within_budget(self):
         with tempfile.TemporaryDirectory() as d:
             r = sb.analyze([sb.measure(write(d, "ok", "Use when testing things."))], 10000)
