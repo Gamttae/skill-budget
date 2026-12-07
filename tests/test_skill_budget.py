@@ -89,6 +89,14 @@ class T(unittest.TestCase):
             self.assertEqual(data["plugin_skills"], 1)
             self.assertEqual(code, 0)
 
+    def test_shorten_paths_and_json_sources(self):
+        self.assertEqual(sb.shorten_paths(["a", "b"]), "a, b")
+        self.assertEqual(sb.shorten_paths(["a", "b", "c", "d"]), "a, b and 2 more")
+        with tempfile.TemporaryDirectory() as d:
+            write(d, "mine", "Use when testing the budget tool.")
+            _, out, _ = run_main([d, "--json", "--budget-chars", "100000"])
+            self.assertEqual(json.loads(out)["sources"], [d])
+
     def test_token_estimate(self):
         self.assertEqual(sb.tokens(400), 100)
         self.assertEqual(sb.tokens(401), 101)
