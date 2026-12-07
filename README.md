@@ -1,36 +1,53 @@
 # skill-budget
 
-Check how much of the skill listing your `SKILL.md` descriptions use, before descriptions get dropped silently.
+Check how much of Claude Code's skill listing your `SKILL.md` descriptions use, before descriptions get dropped silently.
 
 ## Why
 
-Claude Code lists every skill as `name: description` in the system prompt. What is known:
+Claude Code lists every skill as `name: description` in the system prompt. Where each number comes from:
 
 | Number | Status | Source |
 |--------|--------|--------|
-| `description` max 1024 chars | spec | Agent Skills spec, see [anthropics/skills#2048](https://github.com/anthropics/skills/issues/2048) |
-| `description` + `when_to_use` cut at 1,536 chars in the listing | documented | [Claude Code skills docs](https://code.claude.com/docs/en/skills) |
-| total listing budget | **estimate from observed behavior, not a documented number** | [anthropics/claude-code#59921](https://github.com/anthropics/claude-code/issues/59921) |
+| `description` max 1024 chars | spec | [Agent Skills specification](https://agentskills.io/specification) |
+| `description` + `when_to_use` cut at 1,536 chars per entry | documented | [Claude Code skills docs](https://code.claude.com/docs/en/skills); configurable with `skillListingMaxDescChars` |
+| listing budget = 1% of the model's context window | documented | Claude Code skills docs, "Skill descriptions are cut short" section (see the [zh-CN page](https://code.claude.com/docs/zh-CN/skills)) |
+| over budget, descriptions are dropped from the least-invoked skills first; names always stay | documented | same section |
+| budget in absolute characters | **estimate** | assumes a 200k-token context at about 4 chars per token = 8,000 chars |
 
-In #59921, lengthening one description to about 800 characters made another skill's description disappear, and shortening it
-brought it back: a shared budget. The default estimate here is 1% of a 200k-token context at 4 chars per token (8,000 chars).
-Treat it as a guide and set your own with `--budget-chars`.
+[anthropics/claude-code#59921](https://github.com/anthropics/claude-code/issues/59921) is a user report of the silent drop
+(36 skills listed with no description).
 
-Users hit this with no warning: [anthropics/claude-code#59921](https://github.com/anthropics/claude-code/issues/59921)
-reports 36 skills listed with no description. This tool measures it.
+## Set your context size
+
+The 1% rule is documented, the absolute number depends on your model. **Pass `--context-tokens`**:
+
+```
+python3 scripts/skill_budget.py --context-tokens 1000000     # 1M context = 40,000 chars
+```
+
+The tool also reads, in this order: `--budget-chars`, the `SLASH_COMMAND_TOOL_CHAR_BUDGET` environment variable (a fixed
+character count), then `skillListingBudgetFraction` from `~/.claude/settings.json` or `.claude/settings.json`
+(`skillListingMaxDescChars` is read too). The output names the source it used.
 
 ## Usage
 
 ```
-python3 scripts/skill_budget.py                       # scans ~/.claude/skills
+python3 scripts/skill_budget.py                                  # scans ~/.claude/skills
 python3 scripts/skill_budget.py ~/.claude/skills .claude/skills --json
-python3 scripts/skill_budget.py --plugins ~/.claude/plugins   # counted toward the total, never ranked
-python3 scripts/skill_budget.py --budget-chars 12000
+python3 scripts/skill_budget.py --plugins ~/.claude/plugins      # counted toward the total, never ranked
 ```
 
-Output: total characters and a token estimate (chars / 4), the estimated budget, findings labeled SPEC or DOCUMENTED,
-and the heaviest of your own skills to trim first. Plugin skills (`--plugins`) are summed but listed separately because
-you cannot edit them. Exit code 1 if anything is over a limit. Works offline, reading only files on disk.
+Output: total characters and a token estimate (chars / 4), the budget and its source, findings labeled SPEC or
+DOCUMENTED, and the heaviest of your own skills to trim first. Each entry is counted as name + 2 characters (`: `) +
+description. If `description` is missing, the first non-empty body line is measured, as the docs say Claude Code does.
+Plugin skills are summed but listed separately because you cannot edit them. Works offline, reading files on disk.
+Exit codes: 0 fine, 1 over a limit, 2 a path does not exist.
+
+## If you are over budget
+
+Trimming the heaviest descriptions frees budget for the rest. The documented remedies: set low-use skills to
+`"name-only"` in `skillOverrides`, raise `skillListingBudgetFraction` (for example `0.02`), or pin a size with
+`SLASH_COMMAND_TOOL_CHAR_BUDGET`. Claude Code's `/doctor` gives a live estimate of the listing cost.
 
 ## Install as a skill
 
