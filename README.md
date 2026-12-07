@@ -4,13 +4,17 @@ Check how much of the skill listing your `SKILL.md` descriptions use, before des
 
 ## Why
 
-Claude Code lists every skill as `name: description` in the system prompt. Limits that apply, per the
-[Claude Code skills docs](https://code.claude.com/docs/en/skills) as quoted in
-[anthropics/skills#2048](https://github.com/anthropics/skills/issues/2048):
+Claude Code lists every skill as `name: description` in the system prompt. What is known:
 
-- the Agent Skills spec caps `description` at 1024 characters
-- the listing cuts `description` + `when_to_use` at 1,536 characters
-- the whole listing has a budget of about 1% of the context window; past it, descriptions are dropped and only names stay
+| Number | Status | Source |
+|--------|--------|--------|
+| `description` max 1024 chars | spec | Agent Skills spec, see [anthropics/skills#2048](https://github.com/anthropics/skills/issues/2048) |
+| `description` + `when_to_use` cut at 1,536 chars in the listing | documented | [Claude Code skills docs](https://code.claude.com/docs/en/skills) |
+| total listing budget | **estimate from observed behavior, not a documented number** | [anthropics/claude-code#59921](https://github.com/anthropics/claude-code/issues/59921) |
+
+In #59921, lengthening one description to about 800 characters made another skill's description disappear, and shortening it
+brought it back: a shared budget. The default estimate here is 1% of a 200k-token context at 4 chars per token (8,000 chars).
+Treat it as a guide and set your own with `--budget-chars`.
 
 Users hit this with no warning: [anthropics/claude-code#59921](https://github.com/anthropics/claude-code/issues/59921)
 reports 36 skills listed with no description. This tool measures it.
@@ -20,14 +24,13 @@ reports 36 skills listed with no description. This tool measures it.
 ```
 python3 scripts/skill_budget.py                       # scans ~/.claude/skills
 python3 scripts/skill_budget.py ~/.claude/skills .claude/skills --json
-python3 scripts/skill_budget.py --context-tokens 1000000 --budget-percent 1
+python3 scripts/skill_budget.py --plugins ~/.claude/plugins   # counted toward the total, never ranked
+python3 scripts/skill_budget.py --budget-chars 12000
 ```
 
-Output: total characters listed, estimated budget, per-skill findings, and the heaviest listings to trim first.
-Exit code 1 if anything is over a limit.
-
-The budget is an estimate: context tokens x 4 chars per token x percent. Adjust with `--context-tokens` and `--budget-percent`
-if your setup differs. The exact budget rules belong to your agent; check its docs.
+Output: total characters and a token estimate (chars / 4), the estimated budget, findings labeled SPEC or DOCUMENTED,
+and the heaviest of your own skills to trim first. Plugin skills (`--plugins`) are summed but listed separately because
+you cannot edit them. Exit code 1 if anything is over a limit. Works offline, reading only files on disk.
 
 ## Install as a skill
 
