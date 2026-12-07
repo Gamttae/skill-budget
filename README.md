@@ -49,6 +49,14 @@ Trimming the heaviest descriptions frees budget for the rest. The documented rem
 `"name-only"` in `skillOverrides`, raise `skillListingBudgetFraction` (for example `0.02`), or pin a size with
 `SLASH_COMMAND_TOOL_CHAR_BUDGET`. Claude Code's `/doctor` gives a live estimate of the listing cost.
 
+## Related tools
+
+[claude-skills-doctor](https://github.com/gulmezeren2-byte/claude-skills-doctor) (`skilldoctor`) covers the same budget and much more
+(whole-system scan, plugins, `skillOverrides`, PyPI package, GitHub Action). skill-budget is a minimal zero-dependency,
+single-file alternative that reads plain directories, so it also works on Codex or Gemini skill layouts. Use claude-skills-doctor if you want the full health check.
+
+"Documented" above means the Claude Code docs as read on 2026-12-07; docs can change, so re-check the numbers there.
+
 ## Install as a skill
 
 Copy this folder to `~/.claude/skills/`, `~/.codex/skills/` or `~/.gemini/skills/`.
