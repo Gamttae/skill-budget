@@ -97,6 +97,13 @@ def tokens(chars):
     return (chars + CHARS_PER_TOKEN - 1) // CHARS_PER_TOKEN
 
 
+def shorten_paths(paths, keep=2):
+    """Name up to `keep` paths, then a count; --json has the full list."""
+    if len(paths) <= keep:
+        return ", ".join(paths)
+    return "%s and %d more" % (", ".join(paths[:keep]), len(paths) - keep)
+
+
 def analyze(skills, budget_chars, plugin_skills=(), listing_cap=LISTING_CAP):
     plugin_skills = list(plugin_skills)
     total = sum(s["listed_chars"] for s in skills) + sum(s["listed_chars"] for s in plugin_skills)
@@ -178,11 +185,12 @@ def main(argv=None):
 
     r = analyze(load(a.paths), budget, load(a.plugins), cap)
     r["budget_source"] = source
+    r["sources"] = list(a.paths)
     if a.json:
         print(json.dumps(r, indent=2))
     else:
         print("%d skills from %s (+%d plugin skills you cannot edit, %d chars), %d chars listed (~%d tokens)" % (
-            r["skills"], ", ".join(a.paths), r["plugin_skills"], r["plugin_chars"], r["total_chars"], r["total_tokens_est"]))
+            r["skills"], shorten_paths(a.paths), r["plugin_skills"], r["plugin_chars"], r["total_chars"], r["total_tokens_est"]))
         print("budget %d chars (~%d tokens), %s%% used. Source: %s. The 1%% rule is documented; the absolute number assumes a %d-token context at ~4 chars/token (estimate)." % (
             budget, tokens(budget), r["used_percent"], source, a.context_tokens))
         for n, m in r["findings"]:
