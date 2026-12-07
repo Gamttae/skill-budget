@@ -181,8 +181,8 @@ def main(argv=None):
     if a.json:
         print(json.dumps(r, indent=2))
     else:
-        print("%d skills (+%d plugin skills you cannot edit, %d chars), %d chars listed (~%d tokens)" % (
-            r["skills"], r["plugin_skills"], r["plugin_chars"], r["total_chars"], r["total_tokens_est"]))
+        print("%d skills from %s (+%d plugin skills you cannot edit, %d chars), %d chars listed (~%d tokens)" % (
+            r["skills"], ", ".join(a.paths), r["plugin_skills"], r["plugin_chars"], r["total_chars"], r["total_tokens_est"]))
         print("budget %d chars (~%d tokens), %s%% used. Source: %s. The 1%% rule is documented; the absolute number assumes a %d-token context at ~4 chars/token (estimate)." % (
             budget, tokens(budget), r["used_percent"], source, a.context_tokens))
         for n, m in r["findings"]:
