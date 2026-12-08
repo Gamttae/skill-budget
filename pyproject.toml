@@ -3,7 +3,13 @@ name = "skill-budget"
 version = "0.2.0"
 description = "Measure how much of Claude Code's skill listing your SKILL.md descriptions use"
 requires-python = ">=3.9"
+readme = "README.md"
 license = { text = "MIT" }
+keywords = ["agent-skills", "SKILL.md", "claude-code"]
+
+[project.urls]
+Homepage = "https://github.com/Gamttae/skill-budget"
+Issues = "https://github.com/Gamttae/skill-budget/issues"
 
 [project.scripts]
 skill-budget = "skill_budget:main"
