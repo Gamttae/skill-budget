@@ -1,6 +1,14 @@
 # skill-budget
 
 Check how much of Claude Code's skill listing your `SKILL.md` descriptions use, before descriptions get dropped silently.
+## Install
+
+```bash
+pip install skill-budget
+# or, without pip (needs Python 3.9+ on PATH):
+npx skill-budget
+```
+
 
 ## Why
 
